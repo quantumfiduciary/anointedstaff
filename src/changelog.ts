@@ -13,6 +13,14 @@ export type ChangeEntry = {
  */
 export const changeLog: ChangeEntry[] = [
   {
+    date: "2026-12-16",
+    title: "Mac and Linux desk window (v0.2.4)",
+    items: [
+      "The Mac and Linux desk now loads the study window after install, instead of opening blank.",
+      "If the desk cannot start, the window shows a short error instead of staying empty.",
+    ],
+  },
+  {
     date: "2026-12-15",
     title: "macOS first launch (v0.2.3)",
     items: [

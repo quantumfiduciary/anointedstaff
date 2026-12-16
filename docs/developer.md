@@ -110,8 +110,8 @@ macOS and iOS cannot be cross-compiled from Windows. Use a Mac or GitHub `macos-
 3. Update download filenames in [`site/src/data/downloads.ts`](../site/src/data/downloads.ts), root README OS links, and any landing copy that hard-codes the tag.
 4. Commit, then tag and push:
    ```bash
-   git tag v0.2.3
-   git push origin v0.2.3
+   git tag v0.2.4
+   git push origin v0.2.4
    ```
 5. Wait for [`.github/workflows/desktop-release.yml`](../.github/workflows/desktop-release.yml) on Windows / Ubuntu / macOS. Confirm Release assets match `site/src/data/downloads.ts` names (expect `*_universal.dmg` on macOS).
 6. Smoke: install Windows NSIS + one Linux artifact; open a chapter offline; open Settings → About → What’s new.
