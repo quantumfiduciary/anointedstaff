@@ -110,8 +110,8 @@ macOS and iOS cannot be cross-compiled from Windows. Use a Mac or GitHub `macos-
 3. Update download filenames in [`site/src/data/downloads.ts`](../site/src/data/downloads.ts), root README OS links, and any landing copy that hard-codes the tag.
 4. Commit, then tag and push:
    ```bash
-   git tag v0.2.1
-   git push origin v0.2.1
+   git tag v0.2.3
+   git push origin v0.2.3
    ```
 5. Wait for [`.github/workflows/desktop-release.yml`](../.github/workflows/desktop-release.yml) on Windows / Ubuntu / macOS. Confirm Release assets match `site/src/data/downloads.ts` names (expect `*_universal.dmg` on macOS).
 6. Smoke: install Windows NSIS + one Linux artifact; open a chapter offline; open Settings → About → What’s new.
@@ -138,10 +138,10 @@ macOS and iOS cannot be cross-compiled from Windows. Use a Mac or GitHub `macos-
 2. Create an app-specific password for notarization; note Team ID.
 3. Base64 the `.p12` (no line breaks) into `APPLE_CERTIFICATE`.
 4. Set all six Apple secrets in the repo; leave none blank.
-5. Retag or `workflow_dispatch` so the signed macOS job runs; verify Gatekeeper opens the `.dmg` without right-click → Open.
+5. Retag or `workflow_dispatch` so the signed macOS job runs; verify Gatekeeper opens the `.dmg` without the unidentified-app dialog.
 6. Update landing Gatekeeper note once notarized builds ship.
 
-Until notarization lands, macOS builds use **ad-hoc signing** (`signingIdentity: "-"`) so Apple Silicon does not show the false “damaged / Move to Trash” dialog. Users may still need right-click → Open, or `xattr -cr` if quarantine sticks — see [install-desktop.md](install-desktop.md). Apple Developer Program is $99/year. Windows code signing (SmartScreen) is optional and lower urgency.
+Until notarization lands, macOS builds use **ad-hoc signing** (`signingIdentity: "-"`) so Apple Silicon does not show the false “damaged / Move to Trash” dialog. Sequoia and later still block quarantined ad-hoc apps with “Apple cannot check it for malicious software.” CI rebuilds the DMG (`scripts/macos/rebuild-dmg.sh`) so the disk image includes a Terminal installer that copies the app to Applications and clears quarantine. Users can also clear quarantine with `xattr -cr` or Privacy & Security → Open Anyway — see [install-desktop.md](install-desktop.md). Apple Developer Program is $99/year. Windows code signing (SmartScreen) is optional and lower urgency.
 
 ### Mobile
 

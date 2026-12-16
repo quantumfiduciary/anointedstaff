@@ -1,0 +1,29 @@
+Anointed Staff — first launch on macOS
+
+Do not double-click Anointed Staff while it is still on this disk image.
+Safari marks the download with quarantine. Current macOS then shows:
+“can’t be opened because Apple cannot check it for malicious software.”
+The disk image is not corrupt. Right-click → Open no longer works on Sequoia or later.
+
+Reliable install (Terminal):
+1. Leave this disk image open.
+2. Open Terminal.
+3. Paste this, then press Return:
+
+   bash "/Volumes/Anointed Staff/Install Anointed Staff.command"
+
+That copies the app to Applications, clears quarantine, and opens the desk.
+
+If the volume name is different, drag “Install Anointed Staff.command” onto the Terminal window instead of typing the path, then press Return.
+
+Manual Terminal install:
+   ditto "/Volumes/Anointed Staff/Anointed Staff.app" "/Applications/Anointed Staff.app"
+   xattr -cr "/Applications/Anointed Staff.app"
+   open "/Applications/Anointed Staff.app"
+
+Privacy & Security:
+After the blocked-app dialog, open System Settings → Privacy & Security,
+scroll to Security, and click Open Anyway. Then launch the app again.
+
+This build is ad-hoc signed, not Apple-notarized. That is expected until
+a Developer ID build ships.

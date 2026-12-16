@@ -84,8 +84,9 @@ export function DownloadOs({
           <a className="text-[var(--gold-lamp)] underline-offset-2 hover:underline" href={linuxDebHref}>
             Download Linux .deb
           </a>
-          . macOS first launch: right-click → Open. If it says “damaged”, run{" "}
-          <code className="text-[0.85em]">xattr -cr "/Applications/Anointed Staff.app"</code>.
+          . macOS first launch: do not open the app from the disk image. Copy it to Applications, then run{" "}
+          <code className="text-[0.85em]">xattr -cr "/Applications/Anointed Staff.app"</code>
+          , or use Privacy & Security → Open Anyway.
         </p>
 
         <div className="cta-row mt-6 flex flex-wrap gap-3">

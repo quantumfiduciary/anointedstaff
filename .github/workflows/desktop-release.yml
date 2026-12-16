@@ -4,8 +4,10 @@
 # Trigger: push a version tag, e.g. git tag v0.2.1 && git push origin v0.2.1
 #
 # macOS: ad-hoc signed by default (signingIdentity "-" in tauri.conf.json) so Apple
-# Silicon does not show the false "damaged / Move to Trash" dialog. Full Developer ID
-# + notarization runs only when APPLE_CERTIFICATE is a real non-empty secret.
+# Silicon does not show the false "damaged / Move to Trash" dialog. Sequoia/Tahoe still
+# block quarantined ad-hoc apps; CI rebuilds the DMG with a Terminal installer that
+# copies to Applications and clears quarantine. Full Developer ID + notarization runs
+# only when APPLE_CERTIFICATE is a real non-empty secret.
 #
 # Important: do NOT export empty APPLE_* env vars on the unsigned path — Tauri treats
 # an empty APPLE_CERTIFICATE as a broken PKCS#12 and fails the bundle step.
@@ -118,13 +120,23 @@ jobs:
             Installers live on this Release only — not on Cloudflare Pages.
 
             ### macOS install
-            1. Open the `.dmg` and drag **Anointed Staff** to Applications.
-            2. First launch: right-click the app → **Open** (or allow it under System Settings → Privacy & Security).
-            3. If macOS still says the app is “damaged”, clear quarantine in Terminal:
-               `xattr -cr "/Applications/Anointed Staff.app"`
-               then open the app again.
+            Current macOS (Sequoia / Tahoe) blocks ad-hoc apps downloaded by Safari.
+            Double-clicking the app **on the disk image** shows:
+            “can’t be opened because Apple cannot check it for malicious software.”
 
-            Full Developer ID + notarization removes those steps when Apple secrets are configured.
+            1. Open the `.dmg`. Do not launch the app from the disk image.
+            2. Open Terminal and run:
+               ```
+               bash "/Volumes/Anointed Staff/Install Anointed Staff.command"
+               ```
+            3. Or copy the app to Applications, then:
+               ```
+               xattr -cr "/Applications/Anointed Staff.app"
+               open "/Applications/Anointed Staff.app"
+               ```
+            4. Or after the blocked dialog: **System Settings → Privacy & Security → Open Anyway**.
+
+            Right-click → Open no longer works on Sequoia and later. Full Developer ID + notarization removes these steps.
 
             ### Linux install
             **AppImage**
@@ -142,6 +154,14 @@ jobs:
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+      - name: Rebuild macOS DMG with installer helper
+        if: matrix.platform == 'macos-latest' && steps.apple.outputs.has_cert != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ADHOC: "1"
+        run: bash scripts/macos/rebuild-dmg.sh
 
       # Signed + notarized macOS only when a real certificate secret is present.
       - name: Build and upload signed macOS bundle
@@ -174,3 +194,11 @@ jobs:
           releaseDraft: false
           prerelease: false
           args: ${{ matrix.args }}
+
+      - name: Rebuild notarized macOS DMG with installer helper
+        if: matrix.platform == 'macos-latest' && steps.apple.outputs.has_cert == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ADHOC: "0"
+        run: bash scripts/macos/rebuild-dmg.sh

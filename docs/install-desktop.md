@@ -6,27 +6,40 @@ Installers ship only on [GitHub Releases](https://github.com/quantumfiduciary/an
 
 Asset: universal `.dmg` (Apple Silicon + Intel).
 
-1. Download the `.dmg`, open it, drag **Anointed Staff** into **Applications**.
-2. First open: **right-click → Open** (or allow under **System Settings → Privacy & Security**).
+The dialog **“can’t be opened because Apple cannot check it for malicious software”** is Gatekeeper. The DMG is not corrupt. Current macOS blocks ad-hoc / non-notarized apps that still carry Safari quarantine. **Right-click → Open no longer works** on Sequoia and later.
 
-### “App is damaged and was moved to the Trash”
+Do **not** double-click the app while it is still on the disk image.
 
-That dialog is usually **Gatekeeper**, not a broken download. CI builds are **ad-hoc signed** so Apple Silicon should open after right-click → Open. If the dialog still appears:
+### Recommended (works even if double-click is blocked)
+
+1. Open the `.dmg`.
+2. Open Terminal.
+3. Paste this and press Return:
+
+```bash
+bash "/Volumes/Anointed Staff/Install Anointed Staff.command"
+```
+
+If the volume name differs, drag `Install Anointed Staff.command` onto the Terminal window, then press Return.
+
+That helper copies the app to Applications, clears quarantine, and opens the desk.
+
+### Manual Terminal install
+
+Copy **Anointed Staff** into **Applications**, then:
 
 ```bash
 xattr -cr "/Applications/Anointed Staff.app"
+open "/Applications/Anointed Staff.app"
 ```
 
-Then open the app again.
+This also unblocks a v0.2.2 DMG that is already downloaded.
 
-Fully notarized builds (Apple Developer ID secrets in CI) remove this step. See [developer.md](developer.md).
+### Privacy & Security
 
-Verify the download is a real disk image (optional):
+After the blocked-app dialog, open **System Settings → Privacy & Security**, scroll to Security, and click **Open Anyway**. Then launch the app again. That button is available for about an hour after the blocked attempt.
 
-```bash
-# should mention "Macintosh" / UDIF / zlib
-file ~/Downloads/Anointed.Staff_*.dmg
-```
+Fully notarized builds (Apple Developer ID secrets in CI) skip these steps. See [developer.md](developer.md).
 
 ## Linux
 
@@ -50,13 +63,6 @@ sudo apt install ./Anointed.Staff_*_amd64.deb
 ```
 
 Runtime dependency: **WebKitGTK 4.1** (`libwebkit2gtk-4.1-0`).
-
-### Quick integrity checks
-
-```bash
-file Anointed.Staff_*_amd64.AppImage   # ELF 64-bit
-file Anointed.Staff_*_amd64.deb        # Debian binary package
-```
 
 ## Windows
 

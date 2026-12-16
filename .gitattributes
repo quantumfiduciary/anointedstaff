@@ -1,0 +1,2 @@
+scripts/macos/* text eol=lf
+*.command text eol=lf

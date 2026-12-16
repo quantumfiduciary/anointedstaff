@@ -13,6 +13,14 @@ export type ChangeEntry = {
  */
 export const changeLog: ChangeEntry[] = [
   {
+    date: "2026-12-15",
+    title: "macOS first launch (v0.2.3)",
+    items: [
+      "The Mac disk image includes a Terminal installer that copies the desk to Applications and opens it.",
+      "If macOS says Apple cannot check the app, do not launch it from the disk image — use the installer notes on the Release page.",
+    ],
+  },
+  {
     date: "2026-11-14",
     title: "macOS · Linux installers (v0.2.2)",
     items: [

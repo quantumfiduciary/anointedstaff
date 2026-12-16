@@ -111,11 +111,12 @@ export function Hero({ windowsHref, linuxHref, macHref, githubHref, releasePage 
           <p className="download-note mt-3 text-sm text-[color-mix(in_srgb,var(--night-ink)_75%,transparent)]">
             Or browse all assets on{" "}
             <a className="text-[var(--gold-lamp)] underline-offset-2 hover:underline" href={releasePage}>
-              Releases v0.2.2
+              Releases v0.2.3
             </a>
-            . macOS: right-click → Open on first launch. If it says “damaged”, run{" "}
+            . macOS: copy the app off the disk image, then run{" "}
             <code className="text-[0.85em]">xattr -cr "/Applications/Anointed Staff.app"</code>
-            . Linux AppImage: <code className="text-[0.85em]">chmod +x</code> then run.
+            . If Gatekeeper blocks it: Privacy & Security → Open Anyway. Linux AppImage:{" "}
+            <code className="text-[0.85em]">chmod +x</code> then run.
           </p>
         </motion.div>
       </div>
