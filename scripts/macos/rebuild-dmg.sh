@@ -4,29 +4,48 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-BUNDLE_ROOT="$ROOT/src-tauri/target"
-if [[ ! -d "$BUNDLE_ROOT" ]]; then
-  echo "src-tauri/target not found under $ROOT" >&2
-  exit 1
-fi
 
-APP="$(find "$BUNDLE_ROOT" -type d -name "Anointed Staff.app" -path "*/bundle/macos/*" | head -n 1 || true)"
-if [[ -z "$APP" ]]; then
-  APP="$(find "$BUNDLE_ROOT" -type d -name "Anointed Staff.app" | head -n 1 || true)"
+search_roots=()
+if [[ -n "${CARGO_TARGET_DIR:-}" ]]; then
+  search_roots+=("$CARGO_TARGET_DIR")
 fi
-if [[ -z "$APP" ]]; then
-  echo "Anointed Staff.app not found under $BUNDLE_ROOT" >&2
-  exit 1
-fi
+search_roots+=("$ROOT/target" "$ROOT/src-tauri/target")
 
-DMG_SRC="$(find "$BUNDLE_ROOT" -name "*universal.dmg" | head -n 1 || true)"
+find_in_roots() {
+  local name="$1"
+  local type="$2"
+  local root
+  for root in "${search_roots[@]}"; do
+    [[ -e "$root" ]] || continue
+    if [[ "$type" == "d" ]]; then
+      find "$root" -type d -name "$name" | head -n 1
+    else
+      find "$root" -type f -name "$name" | head -n 1
+    fi
+  done | head -n 1
+}
+
+APP="$(find_in_roots "Anointed Staff.app" d || true)"
+DMG_SRC="$(find_in_roots "*universal.dmg" f || true)"
+
 if [[ -z "$DMG_SRC" ]]; then
-  echo "universal.dmg not found; cannot replace release asset" >&2
+  echo "universal.dmg not found. Searched: ${search_roots[*]}" >&2
+  ls -la "$ROOT/target" "$ROOT/src-tauri/target" 2>/dev/null || true
   exit 1
+fi
+
+WORKDIR="$(mktemp -d)"
+if [[ -z "$APP" ]]; then
+  echo "App bundle missing after Tauri cleanup; extracting from $DMG_SRC"
+  EXTRACT_MOUNT="$WORKDIR/extract"
+  mkdir -p "$EXTRACT_MOUNT"
+  hdiutil attach "$DMG_SRC" -nobrowse -readonly -mountpoint "$EXTRACT_MOUNT"
+  ditto "$EXTRACT_MOUNT/Anointed Staff.app" "$WORKDIR/Anointed Staff.app"
+  hdiutil detach "$EXTRACT_MOUNT" -quiet
+  APP="$WORKDIR/Anointed Staff.app"
 fi
 
 HELPER_DIR="$ROOT/scripts/macos"
-# Windows checkouts can land CRLF; macOS bash needs LF.
 perl -pi -e 's/\r\n/\n/g; s/\r/\n/g' \
   "$HELPER_DIR/Install Anointed Staff.command" \
   "$HELPER_DIR/1 READ ME FIRST.txt"
@@ -38,7 +57,8 @@ fi
 codesign --verify --deep --strict --verbose=2 "$APP"
 codesign -dv --verbose=2 "$APP" || true
 
-STAGE="$(mktemp -d)"
+STAGE="$WORKDIR/stage"
+mkdir -p "$STAGE"
 ditto "$APP" "$STAGE/Anointed Staff.app"
 ln -s /Applications "$STAGE/Applications"
 cp "$HELPER_DIR/Install Anointed Staff.command" "$STAGE/"
@@ -46,12 +66,13 @@ chmod +x "$STAGE/Install Anointed Staff.command"
 cp "$HELPER_DIR/1 READ ME FIRST.txt" "$STAGE/"
 
 OUT="$DMG_SRC"
-TMP="$(mktemp -d)/rebuilt.dmg"
+TMP="$WORKDIR/rebuilt.dmg"
 hdiutil create -volname "Anointed Staff" -srcfolder "$STAGE" -ov -format UDZO "$TMP"
 mv -f "$TMP" "$OUT"
 echo "Rebuilt $OUT"
 
-MOUNT="$(mktemp -d)"
+MOUNT="$WORKDIR/verify"
+mkdir -p "$MOUNT"
 hdiutil attach "$OUT" -nobrowse -readonly -mountpoint "$MOUNT"
 test -d "$MOUNT/Anointed Staff.app"
 test -x "$MOUNT/Install Anointed Staff.command"
@@ -60,6 +81,9 @@ hdiutil detach "$MOUNT" -quiet
 echo "Verified rebuilt DMG contents"
 
 if [[ -n "${TAG:-}" ]]; then
-  gh release upload "$TAG" "$OUT" --clobber
-  echo "Uploaded $OUT to $TAG"
+  ASSET="$(basename "$OUT" | tr ' ' '.')"
+  UPLOAD="$WORKDIR/$ASSET"
+  cp "$OUT" "$UPLOAD"
+  gh release upload "$TAG" "$UPLOAD" --clobber
+  echo "Uploaded $ASSET to $TAG"
 fi
