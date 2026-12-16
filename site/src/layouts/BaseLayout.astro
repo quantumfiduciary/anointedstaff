@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css"
 import Icon from "../components/Icon.astro"
-import { github, releasePage, releases } from "../data/downloads"
+import { github, releasePage, releaseTag, releases } from "../data/downloads"
 
 interface Props {
   title: string
@@ -87,7 +87,7 @@ const og = new URL(ogImage, site).href
         </p>
         <p class="footer-links">
           <a href="/blog"><Icon name="notebook" />Blog</a>
-          <a href={releasePage}><Icon name="download" />Download v0.2.0</a>
+          <a href={releasePage}><Icon name="download" />Download {releaseTag}</a>
           <a href={github}><Icon name="github" />GitHub</a>
           <a href="/#faq">FAQ</a>
         </p>
