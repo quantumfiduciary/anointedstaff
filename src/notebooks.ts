@@ -1,3 +1,4 @@
+import { newId } from "./lib/id"
 import type { Highlight } from "./types"
 import { extractWikiLinks } from "./wikiMarkdown"
 
@@ -157,7 +158,7 @@ export function slugifyTitle(title: string) {
 export function blankWikiPage(title: string, kind: WikiPage["kind"] = "page", body = ""): WikiPage {
   const clean = title.trim().slice(0, 80) || "Untitled"
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     title: clean,
     slug: slugifyTitle(clean),
     body,
@@ -183,7 +184,7 @@ export function seedWikiPages(): WikiPage[] {
 }
 
 export function blankNotebook(title = "Notebook"): Notebook {
-  return { id: crypto.randomUUID(), title, journal: "", cards: [], links: [], lanes: defaultLanes(), frames: [], pages: seedWikiPages() }
+  return { id: newId(), title, journal: "", cards: [], links: [], lanes: defaultLanes(), frames: [], pages: seedWikiPages() }
 }
 
 /** Sample notebook + wiki for first-run and “Add example notebook”. John = book index 42. */
@@ -201,7 +202,7 @@ export function demoNotebook(): Notebook {
     lane: string,
     color?: Highlight,
   ): NoteCard => ({
-    id: crypto.randomUUID(),
+    id: newId(),
     book,
     chapter,
     verse,
@@ -221,7 +222,7 @@ export function demoNotebook(): Notebook {
     { ...card(john, 2, 4, "John 3:5", "Jesus answered, Verily, verily, I say unto thee, Except a man be born of water and of the Spirit, he cannot enter into the kingdom of God.", "Water and Spirit together. Keep the card next to 3:3 when you outline the talk.", ["spirit", "kingdom"], "insight", "olive"), x: 280, y: 64 },
     { ...card(john, 2, 15, "John 3:16", "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.", "Love → gift → belief → life. Pin this as the hinge of the chapter.", ["love", "belief", "life"], "insight", "rose"), x: 56, y: 200 },
     {
-      id: crypto.randomUUID(),
+      id: newId(),
       book: john,
       chapter: 2,
       verse: 15,
@@ -240,7 +241,7 @@ export function demoNotebook(): Notebook {
   const idB = cards[2].id
   const pages: WikiPage[] = [
     {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: "Index",
       slug: "index",
       kind: "index",
@@ -259,7 +260,7 @@ Verse shortcuts: [[John 3:3]], [[John 3:5]], [[John 3:16]].
 `,
     },
     {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: "Log",
       slug: "log",
       kind: "log",
@@ -271,7 +272,7 @@ Verse shortcuts: [[John 3:3]], [[John 3:5]], [[John 3:16]].
 `,
     },
     {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: "How to use this wiki",
       slug: "how-to-use-this-wiki",
       kind: "page",
@@ -288,7 +289,7 @@ Cards on Kanban / Board stay as your verse shelf; the wiki is for longer synthes
 `,
     },
     {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: "New birth",
       slug: "new-birth",
       kind: "page",
@@ -308,7 +309,7 @@ Jesus answers [[Nicodemus]] with birth from above, not with another earthly cred
 `,
     },
     {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: "Nicodemus",
       slug: "nicodemus",
       kind: "page",
@@ -322,7 +323,7 @@ Keep this page for later appearances of Nicodemus in the Gospel.
 `,
     },
     {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: "Everlasting life",
       slug: "everlasting-life",
       kind: "page",
@@ -338,7 +339,7 @@ Link back to [[New birth]] when you outline how one “sees” or “enters” t
   ]
 
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     title: "Example · John 3",
     journal:
       "Demo journal — John 3\n\nNicodemus comes at night. Jesus will not stay on the surface of praise; he presses into birth and belief.\n\nUse Insert verse on the Write tab while a verse is selected, or keep longer synthesis on the Wiki tab.\n",
@@ -347,7 +348,7 @@ Link back to [[New birth]] when you outline how one “sees” or “enters” t
     lanes,
     frames: [
       {
-        id: crypto.randomUUID(),
+        id: newId(),
         title: "Night talk",
         x: 40,
         y: 40,
@@ -451,7 +452,7 @@ export function parseStudyPack(raw: unknown): StudyPack | null {
     format: "anointed-staff.wiki",
     version: pack.version,
     exportedAt: typeof pack.exportedAt === "string" ? pack.exportedAt : new Date().toISOString(),
-    notebook: { ...notebook, id: crypto.randomUUID() },
+    notebook: { ...notebook, id: newId() },
   }
 }
 
@@ -462,7 +463,7 @@ export function mergeWikiPages(target: Notebook, incoming: WikiPage[], mode: "sk
     const hit = pages.find((item) => item.slug === page.slug || item.title.toLowerCase() === page.title.toLowerCase())
     if (!hit) {
       if (pages.length >= MAX_WIKI_PAGES) break
-      pages.push({ ...page, id: crypto.randomUUID() })
+      pages.push({ ...page, id: newId() })
       continue
     }
     if (mode === "skip") continue
@@ -472,7 +473,7 @@ export function mergeWikiPages(target: Notebook, incoming: WikiPage[], mode: "sk
     }
     if (pages.length >= MAX_WIKI_PAGES) break
     const title = `${page.title} (import)`
-    pages.push({ ...page, id: crypto.randomUUID(), title, slug: slugifyTitle(title) })
+    pages.push({ ...page, id: newId(), title, slug: slugifyTitle(title) })
   }
   return { ...target, pages }
 }
@@ -626,7 +627,7 @@ function asCard(value: unknown): NoteCard | null {
   if (typeof card.label !== "string" || typeof card.text !== "string") return null
   const color = card.color === "amber" || card.color === "olive" || card.color === "rose" || card.color === "ink" ? card.color : undefined
   return {
-    id: typeof card.id === "string" ? card.id : crypto.randomUUID(),
+    id: typeof card.id === "string" ? card.id : newId(),
     book: card.book,
     chapter: card.chapter,
     verse: card.verse,
@@ -658,7 +659,7 @@ function asWikiPages(value: unknown): WikiPage[] {
     const kind = page.kind === "index" || page.kind === "log" || page.kind === "page" ? page.kind : "page"
     return [
       {
-        id: typeof page.id === "string" ? page.id : crypto.randomUUID(),
+        id: typeof page.id === "string" ? page.id : newId(),
         title,
         slug,
         body: typeof page.body === "string" ? page.body.slice(0, 40_000) : "",
@@ -695,7 +696,7 @@ export function normalizeNotebooks(value: unknown): Notebook[] {
           .slice(0, MAX_CARDS)
       : []
     return [{
-      id: typeof row.id === "string" ? row.id : crypto.randomUUID(),
+      id: typeof row.id === "string" ? row.id : newId(),
       title: typeof row.title === "string" && row.title.trim() ? row.title.slice(0, 120) : "Notebook",
       journal: typeof row.journal === "string" ? row.journal.slice(0, MAX_JOURNAL) : "",
       cards,

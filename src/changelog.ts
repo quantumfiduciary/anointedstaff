@@ -13,6 +13,14 @@ export type ChangeEntry = {
  */
 export const changeLog: ChangeEntry[] = [
   {
+    date: "2026-12-23",
+    title: "Older Macs (v0.2.5)",
+    items: [
+      "The desk no longer opens blank on Macs with an older Safari.",
+      "If this Mac's Safari is too old for the desk, the window says so and points to Software Update (Safari 15.4 or newer, or macOS 12 or newer).",
+    ],
+  },
+  {
     date: "2026-12-16",
     title: "Mac and Linux desk window (v0.2.4)",
     items: [

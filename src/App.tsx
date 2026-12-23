@@ -31,6 +31,7 @@ import {
   type AppSettings,
 } from "./settings"
 import { parseHash, parseReference, passageLabel, toHash } from "./reference"
+import { newId } from "./lib/id"
 import { playUi, setUiSoundEnabled } from "./lib/uiSound"
 import { buildIndex, searchRows } from "./search"
 import { verseStrongIds, normalizeStrong, type StrongsLibrary } from "./strongs"
@@ -1251,7 +1252,7 @@ export function App() {
       cards: [
         ...item.cards,
         {
-          id: crypto.randomUUID(),
+          id: newId(),
           book: place.book,
           chapter: place.chapter,
           verse: place.verse ?? 0,
@@ -1451,7 +1452,7 @@ export function App() {
       }
       return {
         ...item,
-        cards: [...item.cards, { id: crypto.randomUUID(), book: here.book, chapter: here.chapter, verse: here.verse, label, text, color, annotation, tags, lane: item.lanes[0]?.id, kind: "verse" }],
+        cards: [...item.cards, { id: newId(), book: here.book, chapter: here.chapter, verse: here.verse, label, text, color, annotation, tags, lane: item.lanes[0]?.id, kind: "verse" }],
       }
     })
     flash(known ? `${label} is already in ${page?.title ?? "the notebook"}` : `${label} saved to ${page?.title ?? "the notebook"}`)
@@ -1464,7 +1465,7 @@ export function App() {
       cards: [
         ...item.cards,
         {
-          id: crypto.randomUUID(),
+          id: newId(),
           book: place.book,
           chapter: place.chapter,
           verse,
@@ -2211,7 +2212,7 @@ export function App() {
     const page = blankNotebook()
     const fresh: Workspace = {
       ...current,
-      id: crypto.randomUUID(),
+      id: newId(),
       name: `Study ${items.length + 1}`,
       marks: {},
       report: "",

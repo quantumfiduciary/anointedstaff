@@ -1,5 +1,9 @@
 Anointed Staff — first launch on macOS
 
+Requires macOS 11 with Safari 15.4 or newer (macOS 12 or newer recommended).
+If the window says Safari/WebKit is too old, open System Preferences →
+Software Update, install the latest Safari, then reopen Anointed Staff.
+
 Do not double-click Anointed Staff while it is still on this disk image.
 Safari marks the download with quarantine. Current macOS then shows:
 “can’t be opened because Apple cannot check it for malicious software.”

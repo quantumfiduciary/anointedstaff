@@ -8,7 +8,7 @@ Public monorepo + Astro marketing in `site/`. Application source is Apache-2.0; 
 |------|--------|
 | Public GitHub repo | https://github.com/quantumfiduciary/anointedstaff |
 | Tag + Release `v0.1.0` + NSIS | https://github.com/quantumfiduciary/anointedstaff/releases/tag/v0.1.0 |
-| Tag + Release `v0.2.4` + desktop CI | https://github.com/quantumfiduciary/anointedstaff/releases/tag/v0.2.4 — assets: setup.exe, AppImage/deb, `universal.dmg` |
+| Tag + Release `v0.2.5` + desktop CI | https://github.com/quantumfiduciary/anointedstaff/releases/tag/v0.2.5 — assets: setup.exe, AppImage/deb, `universal.dmg` |
 | OS download CTAs | Landing + README point at exact filenames via `site/src/data/downloads.ts` |
 | macOS signing | Ad-hoc `signingIdentity: "-"` until Apple notarization secrets are set |
 | Cloudflare Pages project `anointedstaff` | Live |

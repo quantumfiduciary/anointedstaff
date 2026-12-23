@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { BookMarked, Eye, FilePlus, Pencil, Trash2 } from "lucide-react"
+import { newId } from "../lib/id"
 import { parseReference } from "../reference"
 import {
   findWikiPage,
@@ -69,7 +70,7 @@ export function WikiPane({ notebook, onChange, onOpenScripture, focusPageId }: W
   function newPage() {
     const title = `Page ${(pages.filter((item) => item.kind === "page").length || 0) + 1}`
     const next: WikiPage = {
-      id: crypto.randomUUID(),
+      id: newId(),
       title,
       slug: slugifyTitle(title),
       body: `# ${title}\n\nWrite your study here. Link pages with [[Index]] or a verse with [[John 3:16]].\n`,
@@ -90,7 +91,7 @@ export function WikiPane({ notebook, onChange, onOpenScripture, focusPageId }: W
       return
     }
     const next: WikiPage = {
-      id: crypto.randomUUID(),
+      id: newId(),
       title: title.trim().slice(0, 80) || "Untitled",
       slug: slugifyTitle(title),
       body: `# ${title.trim()}\n\n`,

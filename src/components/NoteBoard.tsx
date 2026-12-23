@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { Frame, Hand, Link2, Maximize, Presentation, Square, StickyNote } from "lucide-react"
+import { newId } from "../lib/id"
 import { Button } from "./ui/button"
 import { Tip } from "./ui/tip"
 import { cardSpot, insideFrame, type NoteCard, type NoteFrame, type Notebook } from "../notebooks"
@@ -215,7 +216,7 @@ export function NoteBoard({ notebook, cards, onChange, onOpen, onAddSticky, onPi
         if (next.w < 80 || next.h < 80) return
         onChange((page) => ({
           ...page,
-          frames: [...(page.frames ?? []), { id: crypto.randomUUID(), title: `Scene ${(page.frames ?? []).length + 1}`, ...next }],
+          frames: [...(page.frames ?? []), { id: newId(), title: `Scene ${(page.frames ?? []).length + 1}`, ...next }],
         }))
         setTool("select")
       }

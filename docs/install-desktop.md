@@ -6,6 +6,8 @@ Installers ship only on [GitHub Releases](https://github.com/quantumfiduciary/an
 
 Asset: universal `.dmg` (Apple Silicon + Intel).
 
+Requires macOS 11 with Safari 15.4 or newer (macOS 12 or newer recommended). The desk window uses the system WebKit that ships with Safari, so an un-updated Big Sur (Safari 14) shows a "Safari/WebKit is too old" message instead of the desk. Run Software Update, install the latest Safari, and reopen the app.
+
 The dialog **“can’t be opened because Apple cannot check it for malicious software”** is Gatekeeper. The DMG is not corrupt. Current macOS blocks ad-hoc / non-notarized apps that still carry Safari quarantine. **Right-click → Open no longer works** on Sequoia and later.
 
 Do **not** double-click the app while it is still on the disk image.

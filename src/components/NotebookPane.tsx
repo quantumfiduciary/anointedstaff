@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { newId } from "../lib/id"
 import {
   DndContext,
   DragOverlay,
@@ -706,7 +707,7 @@ function Kanban({ notebook, cards, onChange, onOpen, onAddNote, onPin, onRemove,
   }
 
   function addLane() {
-    onChange((page) => (page.lanes.length >= 8 ? page : { ...page, lanes: [...page.lanes, { id: crypto.randomUUID().slice(0, 8), title: "New lane" }] }))
+    onChange((page) => (page.lanes.length >= 8 ? page : { ...page, lanes: [...page.lanes, { id: newId().slice(0, 8), title: "New lane" }] }))
   }
 
   const dragged = active ? byId.get(active) : undefined
